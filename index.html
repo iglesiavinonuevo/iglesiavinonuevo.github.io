@@ -45,7 +45,7 @@ a.btn i{margin-left:auto;color:var(--gold);font-style:normal;font-size:24px}
 let wantSound=true;
 function ui(){m.textContent=v.muted?'🔇':'🔊';m.setAttribute('aria-label',v.muted?'Activar sonido':'Silenciar')}
 function soundOn(){v.muted=false;v.volume=1;return v.play().then(()=>{tap.style.display='none';ui()})}
-const first=()=>{if(wantSound&&v.muted)soundOn().catch(()=>{});};['pointerup','touchend','keydown'].forEach(e=>addEventListener(e,first,{capture:true,once:false}));
+const first=e=>{if(e.target.closest&&e.target.closest('#mute'))return;if(wantSound&&v.muted)soundOn().catch(()=>{});};['pointerup','touchend','keydown'].forEach(e=>addEventListener(e,first,{capture:true,once:false}));
 tap.addEventListener('click',()=>{soundOn().catch(()=>{})});
 m.addEventListener('click',e=>{e.stopPropagation();if(v.muted){wantSound=true;soundOn().catch(()=>{})}else{wantSound=false;v.muted=true;ui()}});
 function start(){soundOn().catch(()=>{v.muted=true;v.play().catch(()=>{});ui();if(wantSound)tap.style.display='flex'})}
