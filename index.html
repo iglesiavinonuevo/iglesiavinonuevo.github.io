@@ -20,10 +20,15 @@ a.btn svg{flex:none;width:44px;height:44px}
 a.btn b{display:block;font-size:19px}
 a.btn span{color:var(--soft);font-size:14px}
 a.btn i{margin-left:auto;color:var(--gold);font-style:normal;font-size:24px}
+#mute{position:fixed;top:16px;right:16px;z-index:5;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(242,222,180,.6);background:rgba(28,6,15,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:20px;cursor:pointer}
+#tap{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:transparent;border:0;padding:0;pointer-events:none}
+#tap span{padding:12px 22px;border-radius:30px;background:rgba(242,222,180,.92);color:#3a0c1d;font:600 16px Poppins,sans-serif;box-shadow:0 6px 30px rgba(0,0,0,.4);pointer-events:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <video id="v" src="fondo.mp4?v=6" poster="poster.jpg" autoplay muted loop playsinline preload="auto"></video>
 <div class="shade"></div>
+<button id="mute" type="button" aria-label="Silenciar">🔊</button>
+<button id="tap" type="button"><span>🔊 Toca para escuchar</span></button>
 <main>
 <p class="kick">Iglesia Vino Nuevo · Madrid</p>
 <h1>Nuestras redes</h1>
@@ -36,10 +41,14 @@ a.btn i{margin-left:auto;color:var(--gold);font-style:normal;font-size:24px}
 <div><b>Instagram</b><span>@igvinonuevo</span></div><i>›</i></a>
 </main>
 <script>
-{const v=document.getElementById('v');
-const ev=['pointerup','touchend','click','keydown'];
-function unmute(){v.muted=false;v.volume=1;v.play().then(()=>ev.forEach(e=>removeEventListener(e,unmute,true))).catch(()=>{})}
-function start(){v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});ev.forEach(e=>addEventListener(e,unmute,true))})}
+{const v=document.getElementById('v'),m=document.getElementById('mute'),tap=document.getElementById('tap');
+let wantSound=true;
+function ui(){m.textContent=v.muted?'🔇':'🔊';m.setAttribute('aria-label',v.muted?'Activar sonido':'Silenciar')}
+function soundOn(){v.muted=false;v.volume=1;return v.play().then(()=>{tap.style.display='none';ui()})}
+const first=()=>{if(wantSound&&v.muted)soundOn().catch(()=>{});};['pointerup','touchend','keydown'].forEach(e=>addEventListener(e,first,{capture:true,once:false}));
+tap.addEventListener('click',()=>{soundOn().catch(()=>{})});
+m.addEventListener('click',e=>{e.stopPropagation();if(v.muted){wantSound=true;soundOn().catch(()=>{})}else{wantSound=false;v.muted=true;ui()}});
+function start(){soundOn().catch(()=>{v.muted=true;v.play().catch(()=>{});ui();if(wantSound)tap.style.display='flex'})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();}
 </script>
 </body></html>
